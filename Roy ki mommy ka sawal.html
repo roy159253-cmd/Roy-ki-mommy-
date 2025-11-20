@@ -1,0 +1,181 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roy ki Mommy ka Sawaal</title>
+    <!-- Load Tailwind CSS for beautiful styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a lovely theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease;
+        }
+        .lovely-card {
+            max-width: 90%;
+            width: 500px;
+            /* Soft shadow for depth */
+            box-shadow: 0 20px 25px -5px rgba(255, 105, 135, 0.3), 0 10px 10px -5px rgba(255, 105, 135, 0.04);
+            transition: all 0.5s ease-in-out;
+            transform-origin: center;
+        }
+        .btn {
+            padding: 1rem 2rem;
+            font-size: 1.25rem;
+            font-weight: bold;
+            border-radius: 9999px; /* Fully rounded */
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+        }
+        .btn-yes {
+            background-color: #ec4899; /* Pink-500 */
+            color: white;
+            box-shadow: 0 4px 6px rgba(236, 72, 153, 0.5);
+        }
+        .btn-yes:hover {
+            background-color: #db2777; /* Pink-600 */
+            transform: scale(1.05);
+        }
+        .btn-no {
+            background-color: #fca5a5; /* Light Red/Pink for 'No' */
+            color: #881337; /* Darker red text */
+            box-shadow: 0 4px 6px rgba(252, 165, 165, 0.5);
+            /* Initial setup for movement */
+            position: static;
+            z-index: 10;
+        }
+        .btn-no-fixed {
+            /* This class is applied via JS to enable fixed positioning */
+            position: fixed !important;
+        }
+
+        /* Animation for the Yes message */
+        @keyframes pulse-heart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .animate-pulse-heart {
+            animation: pulse-heart 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 bg-gradient-to-br from-pink-100 via-rose-100 to-red-100">
+
+    <div id="main-content" class="lovely-card bg-white/95 backdrop-blur-sm p-8 md:p-12 rounded-3xl text-center">
+
+        <!-- The Main Question -->
+        <h1 id="question-text" class="text-4xl md:text-5xl font-extrabold text-pink-600 mb-12">
+            Are u Roy's mommy? 💖
+        </h1>
+        
+        <!-- Button Container -->
+        <div id="button-container" class="flex flex-col md:flex-row justify-center items-center gap-6 md:gap-8">
+            
+            <!-- Yes Button -->
+            <button id="yes-btn" onclick="handleYesClick()" class="btn btn-yes w-full md:w-auto">
+                Yes
+            </button>
+            
+            <!-- No Button (Will move) -->
+            <button id="no-btn" onclick="handleNoClick()" class="btn btn-no w-full md:w-auto">
+                No
+            </button>
+            
+        </div>
+
+    </div>
+
+    <script>
+        let noClickCount = 0;
+        const MAX_CLICKS = 7;
+
+        // --- Firebase Globals (Required for environment) ---
+        // Note: These are required variables in the sandbox environment.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        // ---------------------------------------------------
+
+        /**
+         * Handles the 'No' button click.
+         * Changes the button text, moves it randomly, and makes it disappear after 7 clicks.
+         */
+        function handleNoClick() {
+            const noButton = document.getElementById('no-btn');
+            const questionText = document.getElementById('question-text');
+
+            noClickCount++;
+
+            // 1. Positioning/Movement Logic
+            if (noClickCount === 1) {
+                // First click: Change to fixed position relative to the viewport
+                noButton.classList.add('btn-no-fixed');
+                // Temporarily remove width to calculate movement more easily
+                noButton.style.width = 'auto';
+            }
+            
+            // Calculate a safe random position within the viewport bounds
+            const padding = 20;
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // Calculate new X and Y positions
+            const newX = padding + Math.random() * (viewportWidth - noButton.offsetWidth - 2 * padding);
+            const newY = padding + Math.random() * (viewportHeight - noButton.offsetHeight - 2 * padding);
+
+            noButton.style.left = `${newX}px`;
+            noButton.style.top = `${newY}px`;
+            noButton.style.transition = 'all 0.4s ease-out'; // Smooth movement
+            noButton.style.zIndex = '100'; // Keep it on top
+            
+            // 2. Text and Disappearance Logic
+            if (noClickCount >= MAX_CLICKS) {
+                // 7th click or later: Hide 'No' button
+                noButton.style.display = 'none';
+                questionText.innerHTML = "Ab toh bas 'Yes' hi bacha hai. Mommy, aur wait nahi... 🥹"; // Now only 'Yes' is left. Mommy, no more wait...
+                return;
+            }
+
+            // Change text for clicks 1 through 6 (Hinglish phrases without counter)
+            const phrases = [
+                "Nahi, nahi, phir se soch lo! 🤔", // Think again!
+                "Yeh answer galat hai, please! 🥺", // This answer is wrong, please!
+                "Ek baar aur socho, I know the answer! 💖", // Think once more, I know the answer!
+                "Zaroor koi galti ho rahi hai! 🧐", // Surely some mistake is happening!
+                "Last two chances bache hain! 🙏", // Last two chances left!
+                "Bas ek aur try, meri pyaari Mommy! 🥰", // Just one more try, my dear Mommy!
+            ];
+
+            noButton.textContent = phrases[noClickCount - 1] || "Try again, I love you!";
+        }
+
+        /**
+         * Handles the 'Yes' button click.
+         * Replaces the UI with the lovely confirmation message.
+         */
+        function handleYesClick() {
+            const mainContent = document.getElementById('main-content');
+            
+            // Change body background to a celebratory theme
+            document.body.className = 'flex items-center justify-center min-h-screen p-4 bg-gradient-to-br from-pink-300 via-yellow-100 to-rose-300';
+
+            // Replace content with the success message (Hinglish)
+            mainContent.innerHTML = `
+                <div class="text-center p-8 bg-white/90 lovely-card rounded-3xl shadow-2xl transition-all duration-700 transform scale-105">
+                    <h1 class="text-6xl md:text-7xl font-extrabold text-pink-600 mb-6 animate-pulse-heart">
+                        ❤️❤️ Yeah! Mujhe pata tha Mommy! ❤️❤️
+                    </h1>
+                    <p class="text-3xl md:text-4xl font-semibold text-gray-800">
+                        Meri Pyaari Mommy! Love you so much! 🥰
+                    </p>
+                    <p class="text-xl mt-4 text-pink-500">
+                        Aap hi toh Roy ki sabse Best Mommy ho. Aapke bina Roy ka kya hota! 😘
+                    </p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
+
